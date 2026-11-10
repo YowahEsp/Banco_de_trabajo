@@ -11,6 +11,7 @@ Generador de fichas para el banco de trabajo del aula (Educación de Personas Ad
 | Sumas | 25 sumas de 2 o 3 filas, de 4 cifras | `4821-B` |
 | Restas | 25 restas de 4 cifras | `0573-R` |
 | Sumas y restas | 15 restas y 10 sumas mezcladas | `9902-M` |
+| Multiplicaciones | 20 multiplicaciones de 5 cifras por 1 cifra (de 2 a 9) | `5172-F` |
 | Sopa de letras | Normal: 16 palabras, 15 × 15. Ampliada: 24 palabras, 18 × 18 | `3310-S` |
 | Crucigrama | 18 dibujos para escribir su nombre (A4 apaisado) | `cr-7247` |
 
@@ -25,7 +26,7 @@ Generador de fichas para el banco de trabajo del aula (Educación de Personas Ad
 
 Nada está hecho desde cero: cada tipo copia el trabajo ya aprobado. Este repositorio es **independiente** y no cambia ninguno de los otros.
 
-- **Operaciones**: la «hoja amplia» de [Generador_operaciones](https://github.com/yowahesp/Generador_operaciones) (versión `1f7fd27`), que reproduce los cuadernillos. Aquí se dibuja directamente en PDF vectorial (con [pdf-lib](https://pdf-lib.js.org)), así que imprimir y descargar dan lo mismo. Comparada píxel a píxel con los cuadernillos originales.
+- **Operaciones**: la «hoja amplia» de [Generador_operaciones](https://github.com/yowahesp/Generador_operaciones) (versión `1f7fd27`), que reproduce los cuadernillos. Aquí se dibuja directamente en PDF vectorial (con [pdf-lib](https://pdf-lib.js.org)), así que imprimir y descargar dan lo mismo. Comparada píxel a píxel con los cuadernillos originales. Las multiplicaciones por una cifra usan las medidas de la hoja amplia «×1 cifra» del generador (4 columnas, letra F) y su solucionario con las llevadas en rojo; comparadas con la hoja modelo, coinciden salvo desplazamientos de medio punto debidos a la impresión desde el navegador.
 - **Sopas de letras**: las reglas y la maqueta del cuaderno «Sopas de letras: 50 fichas de vocabulario cotidiano» (octubre de 2026): el mismo número de palabras en cada dirección (→ ↓ ↘ ↗; cuatro en la normal, seis en la ampliada), ninguna al revés, cada palabra aparece una sola vez y el relleno no forma palabras malsonantes. Las cuadrículas son nuevas cada vez.
   - Los 50 temas del cuaderno se han ampliado a 40 palabras o más y se han añadido 31 temas nuevos (80 en total; «Los meses» y «Los días de la semana» se juntan en «El calendario»).
   - Dos palabras que se contienen (PIE y PIERNA, METRO y KILÓMETRO) nunca van en la misma sopa: se agrupan y de cada grupo sale como mucho una.
@@ -109,7 +110,7 @@ python3 herramientas/verificar_dibujos.py Banco_crucigramas.pdf Banco_solucionar
 ```
 
 Lo que comprueban:
-- **Operaciones**: la aritmética, las llevadas y que el enunciado coincida con el solucionario.
+- **Operaciones** (también multiplicaciones): la aritmética, las llevadas y que el enunciado coincida con el solucionario.
 - **Sopas** (los dos tamaños): que cada palabra salga una sola vez, las mismas por dirección, que no haya malsonantes, que no se repita ninguna sopa en el lote, que no se salga nada del margen y que la solución coincida.
 - **Crucigramas**: que ficha y solución sean iguales, que haya 18 palabras y que cada dibujo lleve el número de su palabra.
 

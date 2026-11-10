@@ -14,12 +14,13 @@ def color(c):
 def leer_ops(page):
     """Devuelve código y lista de operaciones {op, nums, res, llevadas} de una hoja de operaciones."""
     txt = page.extract_text()
-    cod = re.search(r'HOJA (\d{4}-[BRM])', txt).group(1)
+    cod = re.search(r'HOJA (\d{4}-[BRMF])', txt).group(1)
+    px = 142.83 if cod.endswith('F') else 114.25      # multiplicaciones: 4 columnas; el resto, 5
     celdas = collections.defaultdict(list)
     for c in page.chars:
         if c['size'] < 9 and color(c) != 'R': continue
         if c['top'] < 30: continue
-        i = int((c['x0'] - 14) // 114.25); j = int((c['top'] + 3 - 36.1) // 159.5)
+        i = int((c['x0'] - 14) // px); j = int((c['top'] + 3 - 36.1) // 159.5)
         celdas[(j, i)].append(c)
     ops = []
     for k in sorted(celdas):
@@ -32,7 +33,7 @@ def leer_ops(page):
         for (y, g) in sorted(filas):
             t = ''.join(c['text'] for c in sorted(filas[(y, g)], key=lambda c: c['x0']))
             t = t.replace(' ', '')
-            if t and t[0] in '+−':
+            if t and t[0] in '+−×':
                 op = t[0]; t = t[1:]
             if not t: continue
             if g: res = t
@@ -55,11 +56,23 @@ def comprobar_ops(fichas_pdf, sol_pdf):
         cod, ops = leer_ops(p)
         if cod not in fichas: print('solucionario sin ficha', cod); errores += 1; continue
         fo = fichas[cod]
-        if len(ops) != 25 or len(fo) != 25: print(cod, 'no hay 25 operaciones', len(ops), len(fo)); errores += 1
+        cuantas = 20 if cod.endswith('F') else 25
+        if len(ops) != cuantas or len(fo) != cuantas: print(cod, f'no hay {cuantas} operaciones', len(ops), len(fo)); errores += 1
         for a, b in zip(fo, ops):
             n += 1
             if a['op'] != b['op'] or a['nums'] != b['nums']: print(cod, 'enunciado distinto del solucionario', a['nums'], b['nums']); errores += 1; continue
             nums = list(map(int, b['nums']))
+            if b['op'] == '×':
+                a_, d = nums
+                if not (10000 <= a_ <= 99999 and 2 <= d <= 9): print(cod, 'multiplicación fuera de rango', nums); errores += 1
+                if b['res'] != str(a_ * d): print(cod, 'multiplicación mal', nums, b['res']); errores += 1
+                esp = []; c = 0
+                for i in range(5):
+                    s_ = a_ // 10**i % 10 * d + c; c = s_ // 10
+                    if c and i + 1 < 5: esp.append(str(c))
+                got = [ch['text'] for ch in sorted(b['rojos'], key=lambda ch: -ch['x0'])]
+                if got != esp: print(cod, 'llevadas', nums, got, esp); errores += 1
+                continue
             if b['op'] == '+':
                 total = sum(nums)
                 if b['res'] != str(total): print(cod, 'suma mal', nums, b['res']); errores += 1

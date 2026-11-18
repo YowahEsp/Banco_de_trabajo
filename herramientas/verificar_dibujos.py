@@ -1,4 +1,5 @@
-"""Comprueba en el PDF que el dibujo n.º N es el de la palabra N (por los píxeles del pictograma).
+"""Comprueba en el PDF que el dibujo n.º N es el de la palabra N (por los píxeles del pictograma)
+y que cada crucigrama lleva dibujos de un solo estilo (ARASAAC, Mulberry o propios).
 Uso: python3 verificar_dibujos.py crucigramas.pdf solucionario.pdf
 """
 import sys, re, json, hashlib, io
@@ -7,10 +8,14 @@ from PIL import Image
 import os
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 d = json.load(open(f'{RAIZ}/datos/crucigramas.json'))
+# huella de cada dibujo (primer canal, como lo guarda el PDF) → (estilo, palabra)
 huella = {}
-for x in d['palabras'] + [{'p': '(icono)', 'f': 'accion_escribir'}]:
-    a = np.array(Image.open(f"{RAIZ}/pictos/{x['f']}.png").convert('L'))
-    huella[hashlib.md5(a.tobytes()).hexdigest()] = x['p']
+for estilo, carpeta in (('arasaac', 'pictos'), ('mulberry', 'pictos_mulberry'), ('propios', 'pictos_propios')):
+    for x in d['palabras'] + [{'p': '(icono)', 'f': 'accion_escribir'}]:
+        ruta = f"{RAIZ}/{carpeta}/{x['f']}.png"
+        if not os.path.exists(ruta): continue
+        a = np.ascontiguousarray(np.array(Image.open(ruta).convert('RGB'))[:, :, 0])
+        huella[hashlib.md5(a.tobytes()).hexdigest()] = (estilo, x['p'])
 def palabras_por_numero(q):
     chars = [(c['c'], (c['bbox'][0]+c['bbox'][2])/2, c['origin'][1]) for b in q.get_text('rawdict')['blocks'] for l in b.get('lines', []) for s in l['spans'] if 'Abecedario' in s['font'] for c in s['chars'] if c['c'].strip()]
     ds = [r['rect'] for r in q.get_drawings()]
@@ -38,12 +43,13 @@ for p in C:
     cod = re.search(r'cr-\d{4}', p.get_text()).group(0)
     porNum = palabras_por_numero(sol[cod])
     nums = [(int(s['text']), s['origin']) for b in p.get_text('dict')['blocks'] for l in b.get('lines', []) for s in l['spans'] if s['text'].strip().isdigit() and abs(s['size'] - 15.94) < .1]
-    vistos = 0
+    vistos = 0; estilos = set()
     for img in p.get_images(full=True):
         xref = img[0]
         pix = fitz.Pixmap(C, xref)
-        a = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, 0]
-        w = huella.get(hashlib.md5(a.tobytes()).hexdigest(), '?')
+        a = np.ascontiguousarray(np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, 0])
+        estilo, w = huella.get(hashlib.md5(a.tobytes()).hexdigest(), ('?', '?'))
+        estilos.add(estilo)
         if w == '(icono)': continue
         for rect in p.get_image_rects(xref):
             # número encima (mismo x, línea base 2,8 bp sobre el dibujo) o a la izquierda (misma altura)
@@ -54,5 +60,6 @@ for p in C:
             ok = porNum.get(n) == w
             vistos += 1
             if not ok: print(cod, 'dibujo', n, 'es', w, 'pero la palabra', n, 'es', porNum.get(n)); err += 1
-    print(cod, 'dibujos comprobados:', vistos, '· palabras numeradas:', len([k for k in porNum if isinstance(k, int)]))
+    if len(estilos) != 1: print(cod, 'MEZCLA estilos de dibujo:', sorted(estilos)); err += 1
+    print(cod, '·', '/'.join(sorted(estilos)), '· dibujos comprobados:', vistos, '· palabras numeradas:', len([k for k in porNum if isinstance(k, int)]))
 print('errores:', err)

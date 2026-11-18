@@ -13,7 +13,7 @@ Generador de fichas para el banco de trabajo del aula (Educación de Personas Ad
 | Sumas y restas | 15 restas y 10 sumas mezcladas | `9902-M` |
 | Multiplicaciones | 20 multiplicaciones de 5 cifras por 1 cifra (de 2 a 9) | `5172-F` |
 | Sopa de letras | Normal: 16 palabras, 15 × 15. Ampliada: 24 palabras, 18 × 18 | `3310-S` |
-| Crucigrama | 18 dibujos para escribir su nombre (A4 apaisado) | `cr-7247` |
+| Crucigrama | 18 dibujos para escribir su nombre (A4 apaisado). Dibujos: ARASAAC o variados | `cr-7247` |
 
 - **Cada ficha es un folio a doble cara**: dos hojas distintas del mismo tipo, cada una con su código.
 - **Los códigos son al azar** y no se repiten dentro de un lote; el navegador recuerda los últimos usados para no repetirlos entre lotes.
@@ -38,6 +38,7 @@ Nada está hecho desde cero: cada tipo copia el trabajo ya aprobado. Este reposi
   - Dibujos de 24 a 32 mm junto a su palabra, con 2 mm de aire.
   - Solución en letra ligada.
   - La lista cerrada pasa de 149 a **600 palabras**, cada una con su pictograma revisado a la vista. Las palabras van rotando: primero salen las menos usadas.
+  - **Tres estilos de dibujo** (proyecto «Repertorio de dibujos»). En la tarjeta del crucigrama se elige *ARASAAC* (siempre ARASAAC, como hasta ahora; es lo que sale si no se toca nada) o *Variados*: cada crucigrama lleva un solo estilo, y en un lote salen por turnos ARASAAC, [Mulberry Symbols](https://mulberrysymbols.org) y dibujos propios. Un crucigrama de un estilo solo usa palabras que tienen dibujo en ese estilo (ARASAAC 600, Mulberry 363, propios 169), así que nunca se mezclan estilos en una hoja; el icono del enunciado y la atribución del pie también son los de su estilo. Los dibujos de Mulberry y los propios se revisaron uno a uno a 28 mm, en color y en grises, frente al de ARASAAC.
 
 ## Cambios respecto a los originales
 
@@ -60,6 +61,8 @@ js/vendor/                  pdf-lib 1.17.1 y @pdf-lib/fontkit 1.1.1 (MIT)
 datos/sopas.json            80 temas de 40 palabras o más y su secuencia (herramientas/construir_sopas.py)
 datos/crucigramas.json      600 palabras, proporción de cada dibujo y parejas que se confunden
 pictos/                     600 pictogramas de ARASAAC en blanco y negro
+pictos_mulberry/            363 dibujos de Mulberry Symbols (PNG desde los SVG oficiales)
+pictos_propios/             169 dibujos propios (PNG desde los SVG del repertorio)
 fuentes/                    Liberation Sans Bold (OFL) y Abecedario (GPL 2)
 herramientas/               lista de palabras, preparación de pictogramas y comprobaciones
 ```
@@ -89,6 +92,15 @@ Los archivos descifrados están en `.gitignore`, así que no se suben por descui
    ```
    Necesita Python 3 con `numpy` y `Pillow`, y `curl`.
 
+**Dibujos de Mulberry y propios de los crucigramas**
+
+Los PNG de `pictos_mulberry/` y `pictos_propios/` se llaman igual que los de `pictos/` y salen del proyecto «Repertorio de dibujos» (catálogo castellano → archivo y SVG). Después de añadir o cambiar alguno, o de ejecutar `preparar_pictos.py`, apunta en los datos qué palabras tienen dibujo en cada estilo:
+
+```bash
+cd herramientas
+python3 estilos_crucigramas.py
+```
+
 **Cambiar o añadir temas y palabras de las sopas**
 
 1. Edita `herramientas/temas_sopas.py`: cada tema necesita 40 palabras o más, de 3 a 14 letras, escritas con sus tildes.
@@ -112,11 +124,13 @@ python3 herramientas/verificar_dibujos.py Banco_crucigramas.pdf Banco_solucionar
 Lo que comprueban:
 - **Operaciones** (también multiplicaciones): la aritmética, las llevadas y que el enunciado coincida con el solucionario.
 - **Sopas** (los dos tamaños): que cada palabra salga una sola vez, las mismas por dirección, que no haya malsonantes, que no se repita ninguna sopa en el lote, que no se salga nada del margen y que la solución coincida.
-- **Crucigramas**: que ficha y solución sean iguales, que haya 18 palabras y que cada dibujo lleve el número de su palabra.
+- **Crucigramas**: que ficha y solución sean iguales, que haya 18 palabras, que cada dibujo lleve el número de su palabra y que cada crucigrama use un solo estilo de dibujo.
 
 ## Licencias de terceros
 
 - **Pictogramas**: Sergio Palao. Origen: ARASAAC (https://arasaac.org). Licencia: CC BY-NC-SA. Propiedad: Gobierno de Aragón.
+- **Pictogramas de Mulberry** (`pictos_mulberry/`): Mulberry Symbols (https://mulberrysymbols.org), © Steve Lee. Licencia: CC BY-SA 4.0. Los PNG son una conversión de los SVG oficiales y se publican con la misma licencia.
+- **Dibujos propios** (`pictos_propios/`): Yowah. Licencia: CC BY-SA 4.0.
 - **Liberation Sans**: SIL Open Font License 1.1 (`fuentes/OFL-LiberationSans.txt`).
 - **Abecedario**: JJMG, GNU GPL 2 (`fuentes/GPL-2.txt`).
 - **pdf-lib y fontkit**: MIT (`js/vendor/`).

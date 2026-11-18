@@ -26,13 +26,20 @@ function pedir(texto) {
     process.stdout.write(texto);
     const entrada = process.stdin; let clave = '';
     entrada.setRawMode && entrada.setRawMode(true); entrada.resume(); entrada.setEncoding('utf8');
-    const tecla = ch => {
-      if (ch === '\r' || ch === '\n' || ch === '\u0004') {
-        entrada.setRawMode && entrada.setRawMode(false); entrada.pause(); entrada.removeListener('data', tecla);
-        process.stdout.write('\n'); resolver(clave);
-      } else if (ch === '\u0003') { process.stdout.write('\n'); process.exit(1); }
-      else if (ch === '\u007f' || ch === '\b') clave = clave.slice(0, -1);
-      else clave += ch;
+    /* Lo tecleado puede llegar en trozos de varios caracteres (al pegar, o con letras compuestas
+       como la ñ o las tildes): se recorre carácter a carácter. Se quitan las marcas de «pegado»
+       de la terminal y se normaliza a NFC, para que «á» valga lo mismo la escriba quien la escriba. */
+    const tecla = trozo => {
+      trozo = trozo.replace(/\u001b\[20[01]~/g, '');
+      for (const ch of trozo) {
+        if (ch === '\r' || ch === '\n' || ch === '\u0004') {
+          entrada.setRawMode && entrada.setRawMode(false); entrada.pause(); entrada.removeListener('data', tecla);
+          process.stdout.write('\n'); resolver(clave.normalize('NFC'));
+          return;
+        } else if (ch === '\u0003') { process.stdout.write('\n'); process.exit(1); }
+        else if (ch === '\u007f' || ch === '\b') clave = clave.slice(0, -1);
+        else clave += ch;
+      }
     };
     entrada.on('data', tecla);
   });

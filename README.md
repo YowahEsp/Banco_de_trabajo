@@ -20,6 +20,11 @@ Generador de fichas para el banco de trabajo del aula (Educación de Personas Ad
 - **Todo sale nuevo cada vez**: operaciones, cuadrículas de las sopas y crucigramas.
 - **Las sopas no se repiten, aunque se usen ordenadores distintos**: 80 temas con 40 palabras o más cada uno. Qué sopas salen lo decide la hora: cada minuto tiene sus propias sopas, distintas de las de cualquier otro minuto, y cada navegador recuerda además las que ya ha usado para no repetirlas si se piden varios lotes seguidos. Un tema nunca sale dos veces seguidas, nunca repite el mismo juego de palabras (cada tema tiene miles de millones de combinaciones: harían falta miles de años para agotarlas) y dos palabras que se contienen (PIE y PIERNA) nunca van juntas. Solo podrían coincidir dos ordenadores usados con pocos minutos de diferencia, si uno de ellos tiene mal la hora.
 - Se descargan hasta tres PDF: fichas (vertical), crucigramas (apaisado; al imprimir a doble cara, voltear por el borde corto) y solucionario.
+- **Opción «2 páginas por hoja»** (casilla junto a «Solucionario»; el navegador la recuerda): además de los PDF de siempre, que no cambian, sale otra versión de cada uno con dos páginas en cada cara del papel, para gastar la mitad. Hace lo mismo que el script `pdf2` / «Combinar PDF 2 por hoja» (versión 2.4):
+  - Se quita el blanco sobrante y el contenido se amplía hasta el margen de impresión (5 mm), con 1,5 mm de hueco a cada lado de la línea central. Las páginas del mismo tipo comparten recorte, para que la letra salga igual en todas.
+  - La cuadrícula de fondo de las operaciones no cuenta como contenido: se ve detrás, recortada al borde.
+  - Fichas y solucionario: hoja apaisada, dos páginas una al lado de otra (cada cara del papel lleva las dos hojas de una ficha). Crucigramas: como son apaisados, la hoja pasa a vertical, con un crucigrama encima de otro.
+  - La caja de contenido no se adivina analizando el PDF: se mide mientras se dibuja. Comprobado que medir no cambia el dibujo (PDF idénticos byte a byte con y sin medición).
 - Los PDF se crean en el propio navegador; no se envía nada a ningún servidor.
 
 ## De dónde sale cada tipo
@@ -56,6 +61,7 @@ js/sopas.js                 sopas de letras: generación, comprobación y dibujo
 js/crucigramas-motor.js     motor de los crucigramas (también como Web Worker)
 js/crucigramas.js           reparto de palabras, trabajo en paralelo y dibujo
 js/documento.js             montaje de los PDF de un lote
+js/dos-por-hoja.js          opción «2 páginas por hoja» (mide el contenido y monta las hojas)
 js/banco.js                 interfaz
 js/vendor/                  pdf-lib 1.17.1 y @pdf-lib/fontkit 1.1.1 (MIT)
 datos/sopas.json            80 temas de 40 palabras o más y su secuencia (herramientas/construir_sopas.py)

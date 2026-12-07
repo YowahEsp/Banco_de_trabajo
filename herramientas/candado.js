@@ -15,7 +15,7 @@ const RAIZ = path.join(__dirname, '..'), PAQUETE = path.join(RAIZ, 'datos', 'ban
 const ITER = 600000;
 const PRIVADOS = [
   'js/comun.js', 'js/operaciones.js', 'js/sopas.js', 'js/crucigramas-motor.js', 'js/crucigramas.js',
-  'js/documento.js', 'js/banco.js',
+  'js/documento.js', 'js/dos-por-hoja.js', 'js/banco.js',
   'datos/sopas.json', 'datos/crucigramas.json',
   'herramientas/temas_sopas.py', 'herramientas/lista_crucigramas.py'
 ];

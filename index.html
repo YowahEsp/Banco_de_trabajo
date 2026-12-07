@@ -133,6 +133,7 @@
   .descargas a b { font-family: var(--titulo); color: var(--marino); }
   .descargas a span { font-size: .9rem; color: var(--suave); }
   .descargas a.sol { border-left-color: var(--turquesa); }
+  .descargas a.dos { border-style: dashed; border-left-style: solid; }
   .codigos { margin-top: 18px; }
   .codigos summary { cursor: pointer; font-weight: 600; color: var(--marino); }
   .codigos table { border-collapse: collapse; margin-top: 10px; font-size: .95rem; background: var(--hoja); }
@@ -206,6 +207,7 @@
   <section class="acciones" aria-label="Generar">
     <p class="resumen" id="resumen">Aún no has elegido ninguna ficha.</p>
     <label class="casilla"><input type="checkbox" id="soluciones" checked> Solucionario</label>
+    <label class="casilla" title="Además de los PDF de siempre, otra versión de cada uno con dos páginas en cada cara del papel"><input type="checkbox" id="dos-por-hoja"> 2 páginas por hoja</label>
     <button class="boton" id="generar" type="button" disabled>Generar fichas</button>
   </section>
 
@@ -223,6 +225,7 @@
     <div>
       <h3>Imprimir</h3>
       <p>Imprime a doble cara. Los crucigramas van en otro PDF porque son apaisados: en la impresora, elige voltear por el borde corto.</p>
+      <p>Con <b>2 páginas por hoja</b> salen además los mismos PDF con dos páginas en cada cara del papel (media hoja cada una): fichas y solucionario en apaisado, voltear por el borde corto; crucigramas en vertical, una encima de otra, voltear por el borde largo. Se quita el blanco sobrante para que todo salga lo más grande posible. Imprime a tamaño real (100 %).</p>
     </div>
     <div>
       <h3>Códigos</h3>
@@ -251,7 +254,7 @@
 (function () {
   'use strict';
   const SCRIPTS = ['js/comun.js', 'js/operaciones.js', 'js/sopas.js', 'js/crucigramas-motor.js',
-    'js/crucigramas.js', 'js/documento.js', 'js/banco.js'];
+    'js/crucigramas.js', 'js/documento.js', 'js/dos-por-hoja.js', 'js/banco.js'];
   const $ = id => document.getElementById(id);
   const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   let paquete = null;

@@ -8,6 +8,7 @@ js/sopas.js
 js/crucigramas-motor.js
 js/crucigramas.js
 js/documento.js
+js/dos-por-hoja.js
 js/banco.js
 datos/sopas.json
 datos/crucigramas.json

@@ -14,13 +14,14 @@ def color(c):
 def leer_ops(page):
     """Devuelve código y lista de operaciones {op, nums, res, llevadas} de una hoja de operaciones."""
     txt = page.extract_text()
-    cod = re.search(r'HOJA (\d{4}-[BRMF])', txt).group(1)
-    px = 142.83 if cod.endswith('F') else 114.25      # multiplicaciones: 4 columnas; el resto, 5
+    cod = re.search(r'HOJA (\d{4}-[BRMFD])', txt).group(1)
+    # multiplicaciones: 4 columnas; divisiones: 3 columnas y filas más altas; el resto, 5 columnas
+    px, py = {'F': (142.83, 159.5), 'D': (190.45, 199.4)}.get(cod[-1], (114.25, 159.5))
     celdas = collections.defaultdict(list)
     for c in page.chars:
         if c['size'] < 9 and color(c) != 'R': continue
         if c['top'] < 30: continue
-        i = int((c['x0'] - 14) // px); j = int((c['top'] + 3 - 36.1) // 159.5)
+        i = int((c['x0'] - 14) // px); j = int((c['top'] + 3 - 36.1) // py)
         celdas[(j, i)].append(c)
     ops = []
     for k in sorted(celdas):
@@ -42,6 +43,34 @@ def leer_ops(page):
         ops.append({'op': op, 'nums': nums, 'res': res, 'rojos': rojos})
     return cod, ops
 
+def pasos_division(D, d):
+    """Cociente y filas de restos con la cifra bajada, como en la hoja (sin la resta escrita)."""
+    s = str(D); k = len(str(d))
+    if int(s[:k]) < d: k += 1
+    parcial = int(s[:k]); coc = ''; filas = []
+    while True:
+        r = parcial % d; coc += str(parcial // d)
+        if k < len(s):
+            filas.append(str(r) + s[k]); parcial = r * 10 + int(s[k]); k += 1
+        else:
+            filas.append(str(r)); break
+    return coc, filas
+
+def comprobar_division(cod, a, b):
+    """a: operación de la ficha; b: la del solucionario. Devuelve el número de errores."""
+    if len(a['nums']) != 1 or a['res']: print(cod, 'la ficha de división lleva algo más que el enunciado', a); return 1
+    fila = a['nums'][0]
+    if not b['nums'] or b['nums'][0] != fila: print(cod, 'enunciado distinto del solucionario', a['nums'], b['nums']); return 1
+    if len(fila) != 6: print(cod, 'división: se esperaban 5 cifras y 1 de divisor', fila); return 1
+    D, d = int(fila[:5]), int(fila[5:])
+    if not (10000 <= D <= 99999 and 2 <= d <= 9): print(cod, 'división fuera de rango', D, d); return 1
+    coc, filas = pasos_division(D, d)
+    e = 0
+    if b['res'] != coc or int(coc) != D // d: print(cod, 'cociente', D, d, b['res'], coc); e += 1
+    if b['nums'][1:] != filas: print(cod, 'restos', D, d, b['nums'][1:], filas); e += 1
+    if int(filas[-1]) != D % d: print(cod, 'resto final', D, d, filas[-1]); e += 1
+    return e
+
 def comprobar_ops(fichas_pdf, sol_pdf):
     F = pdfplumber.open(fichas_pdf); S = pdfplumber.open(sol_pdf)
     fichas = {}
@@ -56,10 +85,13 @@ def comprobar_ops(fichas_pdf, sol_pdf):
         cod, ops = leer_ops(p)
         if cod not in fichas: print('solucionario sin ficha', cod); errores += 1; continue
         fo = fichas[cod]
-        cuantas = 20 if cod.endswith('F') else 25
+        cuantas = {'F': 20, 'D': 12}.get(cod[-1], 25)
         if len(ops) != cuantas or len(fo) != cuantas: print(cod, f'no hay {cuantas} operaciones', len(ops), len(fo)); errores += 1
         for a, b in zip(fo, ops):
             n += 1
+            if cod.endswith('D'):
+                errores += comprobar_division(cod, a, b)
+                continue
             if a['op'] != b['op'] or a['nums'] != b['nums']: print(cod, 'enunciado distinto del solucionario', a['nums'], b['nums']); errores += 1; continue
             nums = list(map(int, b['nums']))
             if b['op'] == '×':
